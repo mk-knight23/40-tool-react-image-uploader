@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { formatBytes, formatDims, slugify, percentDelta } from "./format";
+import { formatBytes, formatDims, formatDate, slugify, percentDelta } from "./format";
 
 describe("formatBytes", () => {
   it("returns an em dash for negative or non-finite input", () => {
@@ -27,6 +27,14 @@ describe("formatBytes", () => {
 describe("formatDims", () => {
   it("joins width and height with a multiplication sign", () => {
     expect(formatDims(1920, 1080)).toBe("1920×1080");
+  });
+});
+
+describe("formatDate", () => {
+  it("renders a timestamp as a human-readable string containing the year", () => {
+    const formatted = formatDate(Date.parse("2026-07-17T10:00:00Z"));
+    expect(formatted).toContain("2026");
+    expect(formatted.length).toBeGreaterThan(0);
   });
 });
 

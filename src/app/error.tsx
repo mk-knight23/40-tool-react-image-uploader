@@ -29,7 +29,7 @@ export default function ErrorBoundary({
       <button
         type="button"
         onClick={reset}
-        className="mt-6 inline-flex h-11 items-center rounded-control bg-ink px-5 font-medium text-canvas hover:opacity-90 active:scale-98"
+        className="mt-6 inline-flex h-11 items-center rounded-control bg-ink px-5 font-medium text-canvas hover:opacity-90 active:scale-[0.98]"
       >
         Try again
       </button>

@@ -1,4 +1,4 @@
-import { zip, type AsyncZippable } from "fflate";
+import { zip, unzip, type AsyncZippable, type Unzipped } from "fflate";
 
 /**
  * Zip building via fflate's async API — fflate spawns its own Web Workers from
@@ -37,6 +37,16 @@ export function uniqueName(used: Set<string>, name: string): string {
   }
   used.add(candidate);
   return candidate;
+}
+
+/** Read a zip archive into a map of path → bytes (used by data import). */
+export function readZip(data: Uint8Array): Promise<Unzipped> {
+  return new Promise((resolve, reject) => {
+    unzip(data, (error, unzipped) => {
+      if (error) reject(error);
+      else resolve(unzipped);
+    });
+  });
 }
 
 export function downloadBlob(blob: Blob, filename: string): void {

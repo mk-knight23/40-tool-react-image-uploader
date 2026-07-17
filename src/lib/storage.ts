@@ -321,6 +321,7 @@ export async function buildExportManifest(): Promise<{
     const ext = image.type.split("/")[1] ?? "bin";
     const path = `images/${image.id}.${ext}`;
     files.push({ path, blob: image.blob });
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- omit binary fields from the JSON manifest
     const { blob: _blob, thumbnail: _thumbnail, ...meta } = image;
     return { ...meta, file: path };
   });
@@ -359,6 +360,7 @@ export async function importManifest(
       continue;
     }
     const blob = new Blob([data.buffer as ArrayBuffer], { type: meta.type });
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- drop the manifest-only file path
     const { file: _file, ...rest } = meta;
     await db.put("images", {
       ...rest,

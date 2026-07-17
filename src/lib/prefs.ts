@@ -9,6 +9,12 @@ export interface Prefs {
   historyEnabled: boolean;
   /** Analytics consent — default declined (STANDARDS §6). */
   analyticsConsent: boolean;
+  /**
+   * Whether the user has made an explicit consent choice yet. The cookie banner
+   * shows only while this is false; once true it never reappears unless the user
+   * resets the choice at /cookies or /settings.
+   */
+  consentDecided: boolean;
 }
 
 export const DEFAULT_PREFS: Prefs = {
@@ -16,6 +22,7 @@ export const DEFAULT_PREFS: Prefs = {
   defaultQuality: 0.82,
   historyEnabled: true,
   analyticsConsent: false,
+  consentDecided: false,
 };
 
 const PREFS_KEY = "vv-prefs";

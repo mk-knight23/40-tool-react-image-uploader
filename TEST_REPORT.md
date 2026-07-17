@@ -1,0 +1,119 @@
+# Test Report — MK VisualVault
+
+Real command output from the testing stage of the v2 rebuild. Numbers here are
+copied from actual runs on this machine (Node 26.5.0, pnpm 11.12.0), not
+targets. Re-run any command below to reproduce.
+
+Last run: 2026-07-17 · branch `rebuild/v2`.
+
+## Commands
+
+```bash
+pnpm typecheck      # tsc --noEmit
+pnpm lint           # eslint src
+pnpm test           # vitest run
+pnpm test:coverage  # vitest run --coverage
+pnpm build          # next build (Turbopack)
+pnpm e2e            # playwright test (starts next start on port 3104)
+```
+
+## Summary
+
+| Gate | Command | Result |
+| --- | --- | --- |
+| Type check | `pnpm typecheck` | PASS — 0 errors |
+| Lint | `pnpm lint` | PASS — 0 errors, 0 warnings |
+| Unit tests | `pnpm test` | PASS — 28 files, 151 tests |
+| Production build | `pnpm build` | PASS — 37 routes generated |
+| E2E smoke | `pnpm e2e` | PASS — 4 tests (Chromium) |
+
+## Unit tests (Vitest)
+
+```
+ Test Files  28 passed (28)
+      Tests  151 passed (151)
+```
+
+Environment: default `node`; DOM-dependent suites (prefs, consent, storage,
+analytics, Button) opt into `jsdom` via a `// @vitest-environment jsdom`
+docblock. IndexedDB tests use `fake-indexeddb`. A small in-memory Web Storage
+polyfill is installed in `vitest.setup.ts` because this jsdom build ships none.
+
+What the suites cover, by area:
+
+- **Generators** — `favicon.buildIco` (ICO header/dir/offsets), `fallback.deterministicFilename`, `palette.paletteAsCssVariables/paletteAsJson`, `zip.uniqueName` dedup.
+- **Parsers** — `exif.detectMetadata` against a hand-built JPEG APP1/TIFF byte buffer and a minimal PNG; `net.clientIp` header parsing.
+- **Analyzers** — `hash.sha256Hex` (verified against the known digest of `"abc"`), `exif.isMetadataClean`.
+- **Simulators** — `pipeline.pipelineDims` (rotate/crop/resize/flip sequencing), `history` undo/redo cursor + immutability.
+- **Storage** — `storage.ts` end-to-end on fake-indexeddb: images, hash lookup, duplicate groups, albums (+ detach on delete), activity log (+ history-disabled skip), exports, usage, and `importManifest` hash-dedup.
+- **Quota / rate limit** — `quota.consumeQuota` (per-key, limit, UTC day rollover), `rate-limit.takeToken` (burst, refill, per-key isolation).
+- **Analytics no-op** — `analytics.track` proven inert unless production + GTM id + consent all hold; `bucketBytes` ranges (no exact sizes leak).
+- **AI plumbing** — zod input/output schemas (strict, data-URL regex, enums), `errors` code→status mapping and provider-text redaction, `config.isAiConfigured`, `capabilities` prompt builders, `catalog`, `byok-store`.
+- **Content** — guide + use-case registries (counts, unique slugs, lookups, related).
+- **UI** — `Button` (label, disabled/loading, click gating) via @testing-library/react.
+
+## Coverage (Vitest v8)
+
+```
+File              | % Stmts | % Branch | % Funcs | % Lines
+------------------|---------|----------|---------|--------
+All files         |   58.43 |    80.07 |   71.54 |   58.43
+ lib              |   80.08 |    86.95 |   84.44 |   80.08
+ lib/content      |     100 |      100 |     100 |     100
+ lib/ai           |   59.21 |    79.41 |   79.31 |   59.21
+ lib/imaging      |   36.94 |    67.08 |   48.83 |   36.94
+ components/ui    |   30.08 |      100 |     100 |   30.08
+```
+
+Fully covered (100% lines): `format`, `seo`, `site`, `analytics`, `catalog`,
+`config`, `errors`(94.7), `fallback`, `net`, `quota`, `rate-limit`, `schemas`,
+`hash`, `history`, `guides`, `use-cases`, `button`.
+
+### Why overall lines sit at 58%
+
+The coverage `include` is deliberately broad (all of `src/lib` + `src/components/ui`).
+Several modules are **browser-runtime-only** and cannot execute under Node/jsdom
+because they need a real `<canvas>` (2D context, `toBlob`, `createImageBitmap`)
+or a live `fetch`/route runtime:
+
+- `imaging/encode.ts`, `imaging/pipeline.ts` (render), `imaging/palette.ts` (sampling), `imaging/favicon.ts` (`generateFaviconSet`), `imaging/ingest.ts` (`ingestFile`), `ai/downscale.ts` — canvas.
+- `ai/client.ts`, `ai/gateway.ts`, `ai/handler.ts`, `components/ui/toast.tsx` — browser/route runtime.
+
+These are exercised by the **Playwright smoke** against real Chromium (the
+deterministic canvas pipeline runs end-to-end there: decode → render → status
+readout → undo). The pure-logic surface that unit tests *can* protect is well
+covered: `src/lib` is 80% lines, `src/lib/content` 100%, and branch coverage is
+80% overall. This is reported honestly rather than inflated by narrowing the
+include set.
+
+## E2E smoke (Playwright · Chromium · port 3104)
+
+```
+Running 4 tests using 1 worker
+  ✓  landing page › renders the hero and primary navigation
+  ✓  tool — deterministic primary flow › uploads an image, edits it, and reflects the change with keyboard undo
+  ✓  mobile viewport › home and tool render without horizontal overflow on a phone
+  ✓  keyboard accessibility › Tab moves focus onto an interactive element from the top of the page
+  4 passed
+```
+
+The primary-flow test uploads a real PNG (generated in Node, no checked-in
+binary), then asserts the deterministic pipeline: the status readout shows
+`80×40 · original`, a "Rotate right" click swaps it to `40×80 · 1 edit`, and a
+keyboard `Ctrl/Cmd+Z` restores `80×40 · original`. The mobile test checks no
+horizontal overflow (≤2px) and zero console errors on `/` and `/tool`.
+
+Screenshots in `public/screenshots/` are produced by `tests/e2e/capture.spec.ts`
+(run with `CAPTURE=1`), so they are genuine captures of the running build.
+
+## Production build
+
+`pnpm build` (Next 16, Turbopack) generates 37 routes including all static
+pages, guides, use-cases, `opengraph-image`, `sitemap.xml`, `robots.txt`, and
+the two dynamic AI routes (`/api/ai/[capability]`, `/api/ai/status`).
+
+## Known gaps / not covered here
+
+- AI success path against a live gateway is not exercised (no gateway key in this environment, by design — STANDARDS §0). The routes' validation, error mapping, quota, and rate limiting are unit-tested; the upstream call is not.
+- Visual-regression assertions on screenshots are not part of the suite (screenshots are for docs, not diffed).
+- Deployment/production verification is orchestrator-owned (STANDARDS §14).

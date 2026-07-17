@@ -49,3 +49,8 @@ export const USE_CASES: UseCaseMeta[] = [
 export function getUseCase(slug: string): UseCaseMeta | undefined {
   return USE_CASES.find((useCase) => useCase.slug === slug);
 }
+
+/** Up to `count` other use-cases, for the "related" section. */
+export function relatedUseCases(slug: string, count = 3): UseCaseMeta[] {
+  return USE_CASES.filter((useCase) => useCase.slug !== slug).slice(0, count);
+}

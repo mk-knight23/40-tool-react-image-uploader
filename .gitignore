@@ -20,3 +20,6 @@ Thumbs.db
 .env.local
 .env.*.local
 .env.production
+
+# Legacy reference copies (v1 files kept for the v2 rebuild; not part of the product)
+_legacy_reference/

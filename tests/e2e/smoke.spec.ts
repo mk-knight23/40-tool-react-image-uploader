@@ -17,10 +17,12 @@ test.describe("tool — deterministic primary flow", () => {
   test("uploads an image, edits it, and reflects the change with keyboard undo", async ({ page }) => {
     await page.goto("/tool");
 
-    // The empty-state dropzone copy only renders after the client mounts and
-    // reads an empty library, so waiting for it guarantees React has hydrated
-    // and the file-input change handler is wired before we upload.
-    await expect(page.getByText(/Drop images here/i)).toBeVisible();
+    // This line renders ONLY in the empty-state branch, which appears after the
+    // client mounts and reads an empty library. Waiting for it guarantees React
+    // has hydrated (so the file-input change handler is wired) before we upload —
+    // "Drop images here" alone is not enough because the compact dropzone shows
+    // it during SSR too.
+    await expect(page.getByText(/Everything happens in your browser/i)).toBeVisible();
 
     // Upload a real PNG through the file input.
     const fileInput = page.locator('input[type="file"]').first();

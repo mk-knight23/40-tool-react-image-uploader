@@ -4,7 +4,7 @@ Real command output from the testing stage of the v2 rebuild. Numbers here are
 copied from actual runs on this machine (Node 26.5.0, pnpm 11.12.0), not
 targets. Re-run any command below to reproduce.
 
-Last run: 2026-07-17 · branch `rebuild/v2`.
+Last run: 2026-07-18 · branch `rebuild/v2`.
 
 ## Commands
 
@@ -23,15 +23,15 @@ pnpm e2e            # playwright test (starts next start on port 3104)
 | --- | --- | --- |
 | Type check | `pnpm typecheck` | PASS — 0 errors |
 | Lint | `pnpm lint` | PASS — 0 errors, 0 warnings |
-| Unit tests | `pnpm test` | PASS — 28 files, 151 tests |
+| Unit tests | `pnpm test` | PASS — 28 files, 165 tests |
 | Production build | `pnpm build` | PASS — 37 routes generated |
-| E2E smoke | `pnpm e2e` | PASS — 4 tests (Chromium) |
+| E2E smoke | `pnpm e2e` | PASS — 4 tests (Chromium), 2 capture specs skipped |
 
 ## Unit tests (Vitest)
 
 ```
  Test Files  28 passed (28)
-      Tests  151 passed (151)
+      Tests  165 passed (165)
 ```
 
 Environment: default `node`; DOM-dependent suites (prefs, consent, storage,
@@ -41,9 +41,9 @@ polyfill is installed in `vitest.setup.ts` because this jsdom build ships none.
 
 What the suites cover, by area:
 
-- **Generators** — `favicon.buildIco` (ICO header/dir/offsets), `fallback.deterministicFilename`, `palette.paletteAsCssVariables/paletteAsJson`, `zip.uniqueName` dedup.
-- **Parsers** — `exif.detectMetadata` against a hand-built JPEG APP1/TIFF byte buffer and a minimal PNG; `net.clientIp` header parsing.
-- **Analyzers** — `hash.sha256Hex` (verified against the known digest of `"abc"`), `exif.isMetadataClean`.
+- **Generators** — `favicon.buildIco` (ICO header/dir/offsets), `zip.createZip`→`readZip` real round-trip (stored + deflate + name dedup), `fallback.deterministicFilename`, `palette.paletteAsCssVariables/paletteAsJson`, `zip.uniqueName` dedup.
+- **Parsers** — `exif.detectMetadata` against hand-built byte buffers for every container: JPEG APP1 EXIF (inline + pointer ASCII values), JPEG XMP + IPTC segments, big-endian (MM) TIFF orientation, PNG `eXIf`/`iTXt`, WebP `EXIF`/`XMP `, and GPS + EXIF sub-IFD traversal (`exif.ts` at 100% statements, 89% branches); `net.clientIp` header parsing.
+- **Analyzers** — `hash.sha256Hex` (verified against the known digest of `"abc"`), `exif.isMetadataClean`, `ingest.ingestFile` pre-decode validation (unsupported type, unknown type, oversize) proven to reject without touching the library.
 - **Simulators** — `pipeline.pipelineDims` (rotate/crop/resize/flip sequencing), `history` undo/redo cursor + immutability.
 - **Storage** — `storage.ts` end-to-end on fake-indexeddb: images, hash lookup, duplicate groups, albums (+ detach on delete), activity log (+ history-disabled skip), exports, usage, and `importManifest` hash-dedup.
 - **Quota / rate limit** — `quota.consumeQuota` (per-key, limit, UTC day rollover), `rate-limit.takeToken` (burst, refill, per-key isolation).
@@ -57,34 +57,34 @@ What the suites cover, by area:
 ```
 File              | % Stmts | % Branch | % Funcs | % Lines
 ------------------|---------|----------|---------|--------
-All files         |   58.43 |    80.07 |   71.54 |   58.43
- lib              |   80.08 |    86.95 |   84.44 |   80.08
+All files         |   62.66 |    86.98 |   74.79 |   62.66
+ lib              |   84.27 |    86.50 |   88.88 |   84.27
  lib/content      |     100 |      100 |     100 |     100
  lib/ai           |   59.21 |    79.41 |   79.31 |   59.21
- lib/imaging      |   36.94 |    67.08 |   48.83 |   36.94
+ lib/imaging      |   46.94 |    90.65 |   53.48 |   46.94
  components/ui    |   30.08 |      100 |     100 |   30.08
 ```
 
-Fully covered (100% lines): `format`, `seo`, `site`, `analytics`, `catalog`,
-`config`, `errors`(94.7), `fallback`, `net`, `quota`, `rate-limit`, `schemas`,
-`hash`, `history`, `guides`, `use-cases`, `button`.
+Fully covered (100% statements): `format`, `seo`, `site`, `analytics`, `catalog`,
+`config`, `fallback`, `net`, `quota`, `rate-limit`, `schemas`, `hash`, `history`,
+`guides`, `use-cases`, `button`, `exif`; `errors` at 94.7.
 
-### Why overall lines sit at 58%
+### Why overall lines sit at 63%
 
 The coverage `include` is deliberately broad (all of `src/lib` + `src/components/ui`).
 Several modules are **browser-runtime-only** and cannot execute under Node/jsdom
 because they need a real `<canvas>` (2D context, `toBlob`, `createImageBitmap`)
 or a live `fetch`/route runtime:
 
-- `imaging/encode.ts`, `imaging/pipeline.ts` (render), `imaging/palette.ts` (sampling), `imaging/favicon.ts` (`generateFaviconSet`), `imaging/ingest.ts` (`ingestFile`), `ai/downscale.ts` — canvas.
+- `imaging/encode.ts`, `imaging/pipeline.ts` (render), `imaging/palette.ts` (sampling), `imaging/favicon.ts` (`generateFaviconSet`), `imaging/ingest.ts` (the decode/thumbnail path — its pre-decode validation *is* unit-tested), `ai/downscale.ts` — canvas.
 - `ai/client.ts`, `ai/gateway.ts`, `ai/handler.ts`, `components/ui/toast.tsx` — browser/route runtime.
 
 These are exercised by the **Playwright smoke** against real Chromium (the
 deterministic canvas pipeline runs end-to-end there: decode → render → status
 readout → undo). The pure-logic surface that unit tests *can* protect is well
-covered: `src/lib` is 80% lines, `src/lib/content` 100%, and branch coverage is
-80% overall. This is reported honestly rather than inflated by narrowing the
-include set.
+covered: `src/lib` is 84% lines, `src/lib/content` 100%, `exif.ts` 100%, and
+branch coverage is 87% overall. This is reported honestly rather than inflated by
+narrowing the include set.
 
 ## E2E smoke (Playwright · Chromium · port 3104)
 

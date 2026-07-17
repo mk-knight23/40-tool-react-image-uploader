@@ -66,12 +66,12 @@ First-time e2e setup downloads the browser: `pnpm exec playwright install chromi
 
 ## Testing
 
-- **Unit (Vitest):** 28 files, 151 tests covering the pure logic — imaging
+- **Unit (Vitest):** 28 files, 165 tests covering the pure logic — imaging
   parsers/generators/simulators, storage (via fake-indexeddb), AI schemas/quota/
   rate-limit/errors, analytics no-op, content registries, and the `Button`
-  (@testing-library/react). Core library coverage is ~80% lines (`src/lib`), 100%
-  for content, 80% branches overall. Canvas- and browser-only modules are covered
-  by the e2e smoke instead.
+  (@testing-library/react). Core library coverage is ~84% lines (`src/lib`), 100%
+  for content and the EXIF parser, 87% branches overall. Canvas- and browser-only
+  modules are covered by the e2e smoke instead.
 - **E2E (Playwright, Chromium, port 3104):** landing render, the deterministic
   primary flow (upload → rotate → keyboard undo), a mobile viewport with an
   overflow + console-error check, and a keyboard-focus pass.

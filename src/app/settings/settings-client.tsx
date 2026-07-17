@@ -1,13 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Download, Upload, Trash2, AlertTriangle } from "lucide-react";
+import { Download, Upload, Trash2, AlertTriangle, KeyRound } from "lucide-react";
 import { getPrefs, setPrefs, type Prefs } from "@/lib/prefs";
 import { buildExportManifest, importManifest, clearAllData, type ExportManifest } from "@/lib/storage";
 import { makeThumbnail } from "@/lib/imaging/ingest";
 import { createZip, readZip, downloadBlob } from "@/lib/zip";
 import type { OutputFormat } from "@/lib/imaging/types";
 import { track } from "@/lib/analytics";
+import { getByokKey, setByokKey, clearByokKey } from "@/lib/ai/byok-store";
+import { fetchAiConfigured } from "@/lib/ai/client";
 import { useToast } from "@/components/ui/toast";
 
 type ThemeChoice = "system" | "light" | "dark";
@@ -27,12 +29,44 @@ export function SettingsClient() {
   const [working, setWorking] = useState(false);
   const importRef = useRef<HTMLInputElement>(null);
 
+  const [byokInput, setByokInput] = useState("");
+  const [byokSaved, setByokSaved] = useState(false);
+  const [aiConfigured, setAiConfigured] = useState(false);
+
   useEffect(() => {
-    /* eslint-disable react-hooks/set-state-in-effect -- one-time hydration of prefs + theme */
+    let active = true;
+    /* eslint-disable react-hooks/set-state-in-effect -- one-time hydration of prefs + theme + AI status */
     setPrefsState(getPrefs());
     setTheme(readThemeChoice());
+    getByokKey().then((key) => {
+      if (active) setByokSaved(Boolean(key));
+    });
+    fetchAiConfigured().then((value) => {
+      if (active) setAiConfigured(value);
+    });
     /* eslint-enable react-hooks/set-state-in-effect */
+    return () => {
+      active = false;
+    };
   }, []);
+
+  async function saveByok() {
+    const key = byokInput.trim();
+    if (!key) return;
+    await setByokKey(key);
+    setByokSaved(true);
+    setByokInput("");
+    track("settings_changed");
+    toast("Key saved in this browser", { tone: "success" });
+  }
+
+  async function removeByok() {
+    await clearByokKey();
+    setByokSaved(false);
+    setByokInput("");
+    track("settings_changed");
+    toast("Key removed", { tone: "default" });
+  }
 
   function update(patch: Partial<Prefs>) {
     const next = setPrefs(patch);
@@ -181,10 +215,64 @@ export function SettingsClient() {
 
       <Section title="AI assists">
         <p className="text-sm text-ink-muted">
-          Optional AI features (alt text, captions, tags) are not enabled in this build. When they
-          ship they will run only on an explicit action, downscale the image first, and never store
-          it. Bring-your-own-key configuration will live here.
+          Optional AI features (alt text, captions, tags, quality checks, and more) run only when you
+          press Run in the tool. The image is downscaled in your browser first, sent for that one
+          request, and never stored. AI is off unless the server has a gateway key or you add your
+          own below.
         </p>
+        <p className="text-sm">
+          <span className="font-medium text-ink">Server status: </span>
+          <span className={aiConfigured ? "text-success" : "text-ink-muted"}>
+            {aiConfigured ? "AI gateway available" : "no server key — bring your own below"}
+          </span>
+        </p>
+
+        <div className="rounded-surface border border-line bg-surface-sunken p-4">
+          <p className="flex items-center gap-2 font-medium text-ink">
+            <KeyRound size={18} strokeWidth={1.75} aria-hidden="true" />
+            Your AI Gateway key (optional)
+          </p>
+          <p className="mt-1 text-sm text-ink-muted">
+            Stored only in this browser (IndexedDB) and sent with each AI request as a header. It is
+            never written to our server or logs. Remove it anytime.
+          </p>
+          {byokSaved ? (
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <span className="text-data inline-flex items-center gap-1.5 rounded-control bg-surface px-3 py-2 text-sm text-ink">
+                A key is saved in this browser
+              </span>
+              <button
+                type="button"
+                onClick={removeByok}
+                disabled={working}
+                className="inline-flex h-10 items-center gap-2 rounded-control border border-line-strong px-4 text-sm font-medium text-ink hover:bg-surface-sunken disabled:opacity-45"
+              >
+                <Trash2 size={16} strokeWidth={1.75} aria-hidden="true" /> Remove key
+              </button>
+            </div>
+          ) : (
+            <div className="mt-3 flex flex-wrap gap-2">
+              <input
+                type="password"
+                value={byokInput}
+                onChange={(e) => setByokInput(e.target.value)}
+                placeholder="AI Gateway API key"
+                autoComplete="off"
+                spellCheck={false}
+                aria-label="AI Gateway API key"
+                className="text-data h-10 min-w-56 flex-1 rounded-control border border-line-strong bg-surface px-3 text-sm text-ink"
+              />
+              <button
+                type="button"
+                onClick={saveByok}
+                disabled={!byokInput.trim()}
+                className="inline-flex h-10 items-center gap-2 rounded-control bg-accent px-4 text-sm font-medium text-on-accent hover:bg-accent-strong disabled:cursor-not-allowed disabled:opacity-45"
+              >
+                Save key
+              </button>
+            </div>
+          )}
+        </div>
       </Section>
 
       <Section title="Your data">

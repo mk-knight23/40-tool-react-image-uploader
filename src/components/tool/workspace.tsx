@@ -39,6 +39,7 @@ import { ExportPanel } from "./panels/export-panel";
 import { MetadataPanel } from "./panels/metadata-panel";
 import { PalettePanel } from "./panels/palette-panel";
 import { FaviconPanel } from "./panels/favicon-panel";
+import { AiPanel } from "./panels/ai-panel";
 import { FULL_CROP, type CropRect } from "./types";
 import type { EditorController } from "./controller";
 
@@ -475,6 +476,7 @@ export function Workspace() {
               <MetadataPanel controller={controller} />
               <PalettePanel controller={controller} />
               <FaviconPanel controller={controller} />
+              <AiPanel controller={controller} />
             </>
           ) : (
             <p className="p-4 text-sm text-ink-muted">Select an image to edit.</p>

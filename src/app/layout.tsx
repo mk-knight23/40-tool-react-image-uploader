@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
+import { ConsentBanner } from "@/components/analytics/consent-banner";
 import { ToastProvider } from "@/components/ui/toast";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
@@ -50,6 +51,7 @@ export default function RootLayout({
             {children}
           </main>
           <Footer />
+          <ConsentBanner />
         </ToastProvider>
       </body>
     </html>

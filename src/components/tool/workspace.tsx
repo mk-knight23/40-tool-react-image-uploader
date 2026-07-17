@@ -29,6 +29,7 @@ import {
 import { createZip, downloadBlob } from "@/lib/zip";
 import { formatBytes, formatDims, slugify } from "@/lib/format";
 import { getPrefs } from "@/lib/prefs";
+import { track, bucketBytes } from "@/lib/analytics";
 import { useToast } from "@/components/ui/toast";
 import { Dropzone } from "./dropzone";
 import { CanvasStage } from "./canvas-stage";
@@ -85,6 +86,7 @@ export function Workspace() {
   /* ---- initial load (once on mount: read prefs + local library) ---- */
   useEffect(() => {
     /* eslint-disable react-hooks/set-state-in-effect -- one-time hydration from localStorage + IndexedDB */
+    track("tool_opened");
     const prefs = getPrefs();
     setFormat(prefs.defaultFormat);
     setQuality(prefs.defaultQuality);
@@ -186,6 +188,7 @@ export function Workspace() {
         await putImage(result.image);
         bitmapCache.current.set(result.image.id, result.bitmap);
         setEntries((current) => [result.image, ...current]);
+        track("file_processed", { type: file.type || "unknown", size: bucketBytes(file.size) });
         await logActivity("import", `${result.image.name}`, {
           id: result.image.id,
           name: result.image.name,
@@ -286,6 +289,7 @@ export function Workspace() {
         id: selected.id,
         name: selected.name,
       });
+      track("result_exported", { format, size: bucketBytes(blob.size) });
       toast(`Exported ${name} · ${formatBytes(blob.size)}`, { tone: "success" });
     } catch (error) {
       toast(error instanceof Error ? error.message : "Export failed", { tone: "danger" });
@@ -377,6 +381,7 @@ export function Workspace() {
       await saveExport(name, zipBlob);
       downloadBlob(zipBlob, name);
       await logActivity("export", `${name} · ${formatBytes(zipBlob.size)}`);
+      track("result_exported", { format, count: files.length, size: bucketBytes(zipBlob.size) });
       toast(`Exported ${files.length} images · ${formatBytes(zipBlob.size)}`, { tone: "success" });
     } catch (error) {
       toast(error instanceof Error ? error.message : "Batch export failed", { tone: "danger" });

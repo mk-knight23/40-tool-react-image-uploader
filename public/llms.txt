@@ -9,7 +9,7 @@
 
 - A client-side image workbench. Every pixel operation uses canvas / OffscreenCanvas locally.
 - Files persist only in the user's own IndexedDB. There is no server upload, no account, no cloud.
-- Optional AI assists (planned) run only on an explicit user action and are never stored.
+- Optional AI assists run only on an explicit user action, downscale the image first, and are never stored.
 
 ## Core features
 
@@ -27,10 +27,36 @@
 - /library — organize the local library
 - /dashboard — storage usage and activity
 - /history — activity log and saved exports
-- /settings — preferences and data controls
+- /settings — preferences, AI/BYOK config, consent, and data controls
 - /docs — feature reference and keyboard shortcuts
-- /privacy — how local-first processing works
+- /faq — common questions, answered honestly
+- /changelog — what actually shipped
+- /about — the local-first rationale and design idea
 - /creator — about Kazi Musharraf
+- /open-source — license and contributing
+- /privacy — how local-first processing works
+- /terms — plain terms of use
+- /cookies — cookies and analytics control
+- /contact — how to reach the maintainer
+
+## Use cases
+
+- /use-cases/web-performance-images — ship lighter images for a faster site
+- /use-cases/social-media-kit — one shoot, every social size
+- /use-cases/privacy-exif-cleaning — remove location and camera data before sharing
+- /use-cases/favicon-pipeline — a complete favicon set for a new site
+- /use-cases/marketplace-listings — clean product photos for a marketplace
+
+## Guides
+
+- /guides/compress-images-for-web — compress without wrecking quality
+- /guides/png-vs-webp-vs-avif — which format to actually ship
+- /guides/strip-exif-before-sharing — remove EXIF and GPS from photos
+- /guides/favicon-from-logo — a full favicon set from one logo
+- /guides/batch-resize-for-social — batch-resize a shoot for every platform
+- /guides/extract-brand-palette — pull a palette from a reference image
+- /guides/dedupe-photo-library — find and clear duplicate photos
+- /guides/alt-text-that-works — write alt text that helps
 
 ## Links
 

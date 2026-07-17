@@ -1,5 +1,6 @@
 Contact: https://github.com/mk-knight23/40-tool-react-image-uploader/security/advisories/new
-Contact: https://www.mkazi.live
+Contact: mailto:kazi@reprime.com
+Expires: 2027-07-17T00:00:00.000Z
 Preferred-Languages: en
 Canonical: https://visualvault.mkazi.live/.well-known/security.txt
 Policy: https://github.com/mk-knight23/40-tool-react-image-uploader/blob/main/SECURITY.md

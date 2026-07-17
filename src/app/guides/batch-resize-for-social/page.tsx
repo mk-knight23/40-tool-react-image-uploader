@@ -75,6 +75,25 @@ export default function Page() {
         untouched original and make a new size, rather than re-cropping a photo you already squashed.
       </p>
 
+      <h2>Where the subject sits in each shape</h2>
+      <p>
+        The same photo cropped to different shapes needs different framing, and this is the step that
+        separates a careful kit from a lazy one. A landscape shot cropped to a tall 9:16 story loses
+        most of its sides, so the subject has to be centred or it falls out of frame. A wide 16:9
+        thumbnail cuts the top and bottom, which is bad news for a photo where the important part is
+        someone&apos;s face near the top. Look at each crop on its own rather than trusting one framing
+        to work everywhere. The numeric crop inputs and arrow-key nudging are there for exactly this
+        kind of small, deliberate adjustment.
+      </p>
+
+      <h2>Check before you commit the batch</h2>
+      <p>
+        Before you export a large set, glance through the contact sheet at the crops together. It is
+        much faster to catch a subject that got clipped or a wrong aspect ratio here than to notice it
+        after everything is posted. Fixing one tile now beats redoing a platform&apos;s worth of
+        uploads later.
+      </p>
+
       <h2>A repeatable recipe</h2>
       <ul>
         <li>Add the whole shoot; pick the keepers in the contact sheet.</li>

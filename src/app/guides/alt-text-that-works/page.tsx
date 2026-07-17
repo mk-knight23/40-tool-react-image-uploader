@@ -81,6 +81,16 @@ export default function Page() {
         description.
       </p>
 
+      <h2>Alt text is not a caption</h2>
+      <p>
+        A caption and alt text do different jobs, and mixing them up weakens both. A caption is
+        visible to everyone and adds context, credit, or commentary next to the image. Alt text
+        replaces the image for someone who cannot see it. If a photo already has a visible caption that
+        describes it fully, the alt text can be shorter, or even empty, to avoid a screen reader
+        announcing the same thing twice. Think about what a listener would hear as they move through
+        the page, and cut the repetition.
+      </p>
+
       <h2>One habit that helps</h2>
       <p>
         Write the alt text when you add the image, not as a cleanup pass later. A blank alt field is easy

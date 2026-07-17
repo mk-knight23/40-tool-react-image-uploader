@@ -71,6 +71,17 @@ export default function Page() {
         reflects that one image, so a different photo of the same subject can yield different colours.
       </p>
 
+      <h2>Choosing a good source image</h2>
+      <p>
+        The palette is only as good as the image you feed it. A photo shot in flat, even light gives
+        cleaner, more usable colours than one with heavy shadows or a strong colour cast from indoor
+        lighting, because the tool reports the colours that are actually present, cast and all. If you
+        want the palette of a specific object rather than the whole scene, crop to that object first so
+        the background does not dominate the result. And a reminder on rights: extracting colours from
+        someone else&apos;s photograph gives you colours, which are not protected, but it does not give
+        you any rights to the image itself.
+      </p>
+
       <h2>A quick workflow</h2>
       <ul>
         <li>Load a reference image whose colours you like.</li>

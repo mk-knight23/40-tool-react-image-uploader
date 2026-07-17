@@ -85,6 +85,16 @@ export default function Page() {
         format depends on the image: a flat graphic and a noisy night photo behave very differently.
       </p>
 
+      <h2>A note on transparency</h2>
+      <p>
+        Transparency changes the choice. PNG and WebP both keep an alpha channel, so a logo with
+        see-through areas survives a conversion between them. JPEG has no transparency at all: convert
+        a transparent image to JPEG and the see-through parts get filled with a solid colour.
+        VisualVault lets you set that fill colour (white by default) when it flattens transparency, so
+        you decide what shows through instead of getting a surprise black box. If keeping the
+        transparency matters, stay on PNG or WebP.
+      </p>
+
       <h2>A quick checklist</h2>
       <ul>
         <li>Photo, wide browser support needed: WebP.</li>

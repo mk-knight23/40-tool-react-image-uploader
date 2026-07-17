@@ -72,6 +72,25 @@ export default function Page() {
         cannot happen by accident. After clearing, the dashboard confirms the library is empty.
       </p>
 
+      <h2>Why exact-match, not look-alike</h2>
+      <p>
+        It is fair to ask why the tool does not catch visually similar photos, like the same picture
+        saved at two sizes or two shots from a burst. Look-alike detection exists, but it is slower,
+        needs judgement calls about how similar counts as a match, and gets things wrong often enough
+        to be risky when the penalty is deleting a photo. Exact content hashing never has a false
+        positive: if two fingerprints match, the files are genuinely identical, byte for byte. For the
+        most common problem, the same file imported twice, that certainty is worth more than catching
+        every near-duplicate.
+      </p>
+
+      <h2>Keeping the library tidy over time</h2>
+      <p>
+        The easiest duplicate to deal with is the one that never gets in. Because the tool flags a
+        repeat at import, the habit that keeps a library clean is simply to trust that prompt and skip
+        rather than force the copy in. Combined with albums and tags, that keeps the storage dashboard
+        showing a number that reflects real, distinct images.
+      </p>
+
       <h2>A tidy-up routine</h2>
       <ul>
         <li>Import as normal; skip the duplicates the tool flags.</li>

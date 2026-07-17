@@ -83,6 +83,15 @@ export default function Page() {
         even do it offline.
       </p>
 
+      <h2>What re-encoding does not remove</h2>
+      <p>
+        It is worth being precise about the limits. Re-encoding removes metadata, but it does not
+        remove information that is part of the picture itself. If a street sign, a house number, or a
+        reflection is visible in the frame, stripping EXIF does nothing about that — the pixels still
+        show it. Cleaning metadata handles the hidden data; you still have to look at the actual image
+        and decide whether the visible content is safe to share.
+      </p>
+
       <h2>Cleaning a whole batch</h2>
       <p>
         If you are about to share a set of photos, drop them all in and export the batch as a zip.

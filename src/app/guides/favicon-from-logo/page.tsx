@@ -79,6 +79,17 @@ export default function Page() {
         512 pixels but muddy at 16, which comes straight back to starting with a simple mark.
       </p>
 
+      <h2>Dark mode and safe margins</h2>
+      <p>
+        Two details trip people up. First, browser tabs come in light and dark themes, and an icon
+        that is dark on a transparent background can vanish against a dark tab. If your mark is a
+        single dark colour, give it a small solid or lightly tinted backing so it stays visible either
+        way. Second, leave a margin. Icons are often shown inside a rounded square or a circle,
+        especially on phone home screens, and anything pushed to the very edge of the image can get
+        clipped. A little padding around the mark keeps the whole thing on screen whatever shape the
+        platform crops it to.
+      </p>
+
       <h2>A quick recipe</h2>
       <ul>
         <li>Simplify the logo to a bold mark; crop to a square.</li>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { pageMeta } from "@/lib/seo";
 import { PageShell } from "@/components/layout/page-shell";
+import { ViewTracker } from "@/components/analytics/view-tracker";
 import { HistoryClient } from "./history-client";
 
 export const metadata: Metadata = pageMeta({
@@ -15,6 +16,7 @@ export default function HistoryPage() {
       title="History"
       intro="A record of what you did and the files you exported — stored only in this browser."
     >
+      <ViewTracker event="history_opened" />
       <HistoryClient />
     </PageShell>
   );

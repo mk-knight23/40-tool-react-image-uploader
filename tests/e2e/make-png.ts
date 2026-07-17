@@ -62,3 +62,34 @@ export function makePng(
     chunk("IEND", Buffer.alloc(0)),
   ]);
 }
+
+/** A diagonal two-colour gradient PNG — used only for the README screenshot. */
+export function makeGradientPng(width: number, height: number): Buffer {
+  const signature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(width, 0);
+  ihdr.writeUInt32BE(height, 4);
+  ihdr[8] = 8;
+  ihdr[9] = 6;
+
+  const rowLength = width * 4 + 1;
+  const raw = Buffer.alloc(rowLength * height);
+  for (let y = 0; y < height; y++) {
+    raw[y * rowLength] = 0;
+    for (let x = 0; x < width; x++) {
+      const t = (x / width + y / height) / 2;
+      const offset = y * rowLength + 1 + x * 4;
+      raw[offset] = Math.round(24 + t * 40);
+      raw[offset + 1] = Math.round(120 + (1 - t) * 90);
+      raw[offset + 2] = Math.round(180 - t * 60);
+      raw[offset + 3] = 255;
+    }
+  }
+  const idat = deflateSync(raw);
+  return Buffer.concat([
+    signature,
+    chunk("IHDR", ihdr),
+    chunk("IDAT", idat),
+    chunk("IEND", Buffer.alloc(0)),
+  ]);
+}

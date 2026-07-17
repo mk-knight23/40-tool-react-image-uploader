@@ -1,0 +1,38 @@
+# MK VisualVault
+
+> Local-first image toolkit that runs entirely in the browser. Crop, resize,
+> compress, convert, strip metadata, generate favicons, and extract color
+> palettes without uploading anything. Built and maintained by Kazi Musharraf,
+> open source under MIT.
+
+## What it is
+
+- A client-side image workbench. Every pixel operation uses canvas / OffscreenCanvas locally.
+- Files persist only in the user's own IndexedDB. There is no server upload, no account, no cloud.
+- Optional AI assists (planned) run only on an explicit user action and are never stored.
+
+## Core features
+
+- Ingest: drag-and-drop, file picker, and clipboard paste; PNG, JPEG, WebP, GIF, AVIF.
+- Edit: crop with aspect presets, rotate, flip, resize (pixels/percent/presets).
+- Compress: quality slider with a live output-size readout and byte delta.
+- Convert: PNG, JPEG, WebP always; AVIF only when the browser can actually encode it.
+- Clean: metadata (EXIF/GPS/XMP/IPTC) detection and guaranteed removal via re-encode.
+- Extras: favicon set (.ico + PNGs + manifest), color palette extraction, before/after compare.
+- Library: albums, tags, favorites, search, duplicate detection, storage dashboard.
+
+## Pages
+
+- /tool — the editor workspace
+- /library — organize the local library
+- /dashboard — storage usage and activity
+- /history — activity log and saved exports
+- /settings — preferences and data controls
+- /docs — feature reference and keyboard shortcuts
+- /privacy — how local-first processing works
+- /creator — about Kazi Musharraf
+
+## Links
+
+- Repository: https://github.com/mk-knight23/40-tool-react-image-uploader
+- Author: https://www.mkazi.live

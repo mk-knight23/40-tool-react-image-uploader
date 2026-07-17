@@ -1,0 +1,13 @@
+/* TEAM */
+  Creator: Kazi Musharraf
+  Role: AI Engineer, Full-Stack Developer, Open-Source Builder
+  GitHub: https://github.com/mk-knight23
+  Site: https://www.mkazi.live
+
+/* SITE */
+  Name: MK VisualVault
+  Description: Local-first image toolkit in the browser.
+  Repo: https://github.com/mk-knight23/40-tool-react-image-uploader
+  License: MIT
+  Standards: HTML5, CSS (Tailwind v4), TypeScript
+  Components: Next.js (App Router), React, IndexedDB, canvas

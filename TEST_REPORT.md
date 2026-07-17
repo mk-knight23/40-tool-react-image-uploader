@@ -86,6 +86,17 @@ covered: `src/lib` is 84% lines, `src/lib/content` 100%, `exif.ts` 100%, and
 branch coverage is 87% overall. This is reported honestly rather than inflated by
 narrowing the include set.
 
+**On the org's 80% aspiration.** The global engineering rules state an 80%
+line-coverage target. The governing contract for this product (STANDARDS.md)
+does *not* mandate a percentage — it requires vitest green plus an honest
+TEST_REPORT (STANDARDS §12, §15). Overall statement/line coverage is 62.66%
+(1170/1867); the shortfall is entirely the canvas/route-runtime modules listed
+above, which cannot execute under Node/jsdom without the native `canvas`
+package that STANDARDS §1's pinned stack deliberately excludes. Adding that
+dependency purely to lift the number would violate the pinned stack, so the gap
+is left in place and covered instead by the Playwright smoke against real
+Chromium. Flagged here rather than papered over.
+
 ## E2E smoke (Playwright · Chromium · port 3104)
 
 ```
@@ -111,6 +122,32 @@ Screenshots in `public/screenshots/` are produced by `tests/e2e/capture.spec.ts`
 `pnpm build` (Next 16, Turbopack) generates 37 routes including all static
 pages, guides, use-cases, `opengraph-image`, `sitemap.xml`, `robots.txt`, and
 the two dynamic AI routes (`/api/ai/[capability]`, `/api/ai/status`).
+
+## CI workflows
+
+`.github/workflows/` contains exactly one workflow, `ci.yml`, per STANDARDS §12
+(pnpm install → typecheck → lint → vitest → build, plus a gitleaks secret scan,
+a non-blocking `pnpm audit --prod`, and a Playwright smoke job). It triggers on
+push to `main`/`rebuild/v2` and PRs to `main`.
+
+Five legacy v1 workflows that had survived from the pre-rebuild repo were removed
+in this stage (commit `ci: remove five legacy v1 workflows, keep only ci.yml`):
+
+- `autonomous-evolution.yml` and `continuous-evolution.yml` — self-modifying
+  "Evolution Bot" jobs on 2h / 6h crons that ran `git commit` + `git push` back
+  to the branch. Inert on the never-pushed `rebuild/v2` branch, but they would
+  have started committing to the production repo the moment `rebuild/v2` merged
+  to `main`.
+- `deploy.yml` — GitHub Pages deploy via `npm ci` + `peaceiris/actions-gh-pages`
+  with `publish_dir ./dist`. Wrong tooling and target for this pnpm Next.js app
+  (no `package-lock.json`, no `./dist`); it would fail rather than deploy, and it
+  conflicts with the intended Vercel target.
+- `production-deployment.yml` — a second push-to-`main` CI/CD pipeline
+  overlapping `ci.yml`.
+- `evolution.yml` — a "Repository Evolution" stub (`echo "Building..."`).
+
+Keeping only `ci.yml` removes the autonomous-push risk and the conflicting
+deploy pipeline ahead of any future merge to `main`.
 
 ## Known gaps / not covered here
 

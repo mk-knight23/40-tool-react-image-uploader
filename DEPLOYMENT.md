@@ -81,8 +81,12 @@ and unaffected by a rollback.
 
 ## Legacy workflows
 
-The repo still contains v1-era workflow files (`deploy.yml`,
-`production-deployment.yml`, `autonomous-evolution.yml`, `continuous-evolution.yml`,
-`evolution.yml`). They are **not** part of the v2 pipeline. Review and remove or
-disable them before connecting the repo to a live deploy so they cannot trigger
-unintended actions. The v2 pipeline is `.github/workflows/ci.yml` only.
+Five v1-era workflow files (`deploy.yml`, `production-deployment.yml`,
+`autonomous-evolution.yml`, `continuous-evolution.yml`, `evolution.yml`) have
+been **removed** from `.github/workflows/`. Two were self-modifying "Evolution
+Bot" jobs on 2h / 6h crons that ran `git commit` + `git push` back to the
+branch; two were conflicting deploy pipelines (`deploy.yml` targeted GitHub
+Pages via `npm ci` + `./dist`, wrong for this pnpm/Vercel Next.js app). They
+were inert on the never-pushed `rebuild/v2` branch but would have activated on a
+merge to `main`. The v2 pipeline is now `.github/workflows/ci.yml` only
+(STANDARDS §12). See TEST_REPORT.md → "CI workflows" for the full breakdown.

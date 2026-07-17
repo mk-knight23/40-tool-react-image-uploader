@@ -1,108 +1,43 @@
-# 🚀 40-tool-react-image-uploader (Collective Production Edition)
+# MK VisualVault
 
-## 💎 Overview
-Fully production-grade implementation of 40-tool-react-image-uploader, refactored by the **69-Agent Opencode Collective**.
+Local-first image toolkit in the browser. Crop, resize, compress, convert, clean, and organize
+images without uploading them anywhere. Every pixel operation runs in your browser via
+canvas/OffscreenCanvas; files persist only in your own IndexedDB.
 
-## 🛡️ Trust & Compliance
-- **CI/CD**: Automated GitHub Actions with Gitleaks security scans.
-- **Security**: Standardized [SECURITY.md](SECURITY.md) protocol.
-- **Design**: Opencode Premium Design Tokens integrated.
+- Target domain: https://visualvault.mkazi.live
+- Repo: https://github.com/mk-knight23/40-tool-react-image-uploader
 
-## 🏁 48-Hour Roadmap
-1. Initialize infrastructure via `.github/workflows`.
-2. Set your secrets in GitHub Environment settings.
-3. Deploy to production via Vercel/Docker.
+## Status
 
-![Evolution](https://img.shields.io/badge/Evolution-Live-brightgreen)
-![Phase 2](https://img.shields.io/badge/Phase-2-blue)
-![Score](https://img.shields.io/badge/Score-100%2F100-gold)
+v2 rebuild in progress on branch `rebuild/v2`. The v1 app (a React/Vite gallery with a dead
+Firebase backend and a cosmetic editor) has been removed; see `AUDIT.md` for the honest v1
+findings, `PRODUCT_SPEC.md` for the v2 scope, and `DESIGN_SYSTEM.md` for the design system.
 
-Part of the **60-Repo Evolution Project**.
+## Stack
 
-## 📋 Evolution Status
+Next.js (App Router) · TypeScript strict · Tailwind CSS v4 · IndexedDB (`idb`) · `fflate` ·
+lucide-react. No server database, no cloud storage, no accounts.
 
-| Phase | Status | Repos |
-|-------|--------|-------|
-| Phase 1 | ✅ Complete | 01-20 |
-| Phase 2 | 🔄 Active | 21-40 |
-| Phase 3 | ⏳ Pending | 41-60 |
-
-## 🛠️ Tech Stack
-
-- **Framework:** Modern stack
-- **CI/CD:** 24/7 Continuous Evolution
-- **Deployment:** Multi-platform
-
-## 📦 What's Included
-
-- ✅ Professional README
-- ✅ Complete EVOLUTION.md
-- ✅ 5 LinkedIn posts
-- ✅ 2 video scripts  
-- ✅ Podcast script
-- ✅ Architecture docs
-- ✅ API documentation
-- ✅ GitHub Actions workflow
-- ✅ Multi-platform deployment configs
-
-## 🚀 Quick Start
+## Develop
 
 ```bash
-git clone https://github.com/mk-knight23/40-tool-react-image-uploader.git
-cd 40-tool-react-image-uploader
-npm install
-npm run dev
+pnpm install
+pnpm dev        # dev server
+pnpm typecheck  # tsc --noEmit
+pnpm lint
+pnpm build
 ```
 
-## 📊 Evolution Metrics
+## Privacy
 
-| Metric | Score |
-|--------|-------|
-| Documentation | 20/20 |
-| CI/CD | 20/20 |
-| Deployment | 20/20 |
-| Code Quality | 20/20 |
-| Security | 20/20 |
-| **Total** | **100/100** |
+All image processing is local. No image bytes leave the browser except optional AI assists the
+user explicitly triggers per action (never stored server-side). Details in `PRODUCT_SPEC.md` §3.
 
-## 🌐 Live URLs
+## Author
 
-| Platform | URL |
-|----------|-----|
-| Vercel | https://40-tool-react-image-uploader.vercel.app |
-| Netlify | https://40-tool-react-image-uploader.netlify.app |
-| Firebase | https://40-tool-react-image-uploader.web.app |
+**Kazi Musharraf** — AI Engineer · Full-Stack Developer · Open-Source Builder
+GitHub: https://github.com/mk-knight23 · Portfolio: https://www.mkazi.live
 
-## 📁 Structure
+## License
 
-```
-├── .github/workflows/     # CI/CD workflows
-├── marketing/             # Marketing content
-│   ├── linkedin/         # 5 LinkedIn posts
-│   ├── videos/           # 2 video scripts
-│   └── audio/            # Podcast script
-├── docs/                 # Documentation
-│   ├── architecture/     # System design
-│   └── api/              # API docs
-├── vercel.json           # Vercel config
-├── netlify.toml          # Netlify config
-├── firebase.json         # Firebase config
-├── README.md             # This file
-└── EVOLUTION.md          # Evolution history
-```
-
-## 📄 License
-
-MIT License
-
----
-
-🦾 **Evolved with OpenClaw** | 2026-03-06
-
-## Security
-
-This project follows security best practices:
-- No hardcoded credentials
-- Dependency scanning enabled
-- Security headers configured
-- Regular security audits performed
+MIT © 2026 Kazi Musharraf

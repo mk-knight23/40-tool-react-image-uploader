@@ -7,7 +7,6 @@ import {
   canRedo,
   undo,
   redo,
-  type EditHistory,
 } from "./history";
 import type { Operation } from "./types";
 

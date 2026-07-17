@@ -18,7 +18,7 @@ describe("pageMeta", () => {
   it("mirrors title and description into OpenGraph and Twitter cards", () => {
     const meta = pageMeta({ title: "FAQ", description: "Answers", path: "/faq" });
     expect(meta.openGraph?.title).toBe("FAQ");
-    expect(meta.twitter?.card).toBe("summary_large_image");
+    expect((meta.twitter as { card?: string }).card).toBe("summary_large_image");
   });
 });
 

@@ -26,6 +26,9 @@ actually does the work in the browser, and files never leave the device.
 - Content set: guides, use-cases, docs, FAQ, and full policy pages.
 - SEO baseline: per-page metadata and canonicals, sitemap, robots, JSON-LD, `llms.txt`, `humans.txt`, and `security.txt`.
 - Consent-gated analytics: off by default, GTM loads only after opt-in in production with a configured ID.
+- Test suite: 151 Vitest unit tests (imaging, storage via fake-indexeddb, AI plumbing, analytics no-op, content, UI) and a Playwright smoke of the deterministic primary flow, including a mobile viewport and a keyboard pass.
+- CI workflow (`.github/workflows/ci.yml`): typecheck, lint, Vitest, and build, plus a gitleaks secret scan, a non-blocking dependency audit, and the Playwright smoke.
+- Full documentation set: architecture, database, privacy, security, deployment, SEO/analytics/monetization plans, and a real test report.
 
 ### Changed
 

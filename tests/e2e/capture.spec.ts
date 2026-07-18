@@ -18,19 +18,14 @@ test.describe("README screenshots", () => {
   test("home hero", async ({ page }) => {
     mkdirSync(outDir, { recursive: true });
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
     await page.screenshot({ path: resolve(outDir, "home.png") });
   });
 
   test("tool editor with an image loaded", async ({ page }) => {
     mkdirSync(outDir, { recursive: true });
-    await page.goto("/tool");
-    await expect(page.getByText(/Drop images here/i)).toBeVisible();
-    await page.locator('input[type="file"]').first().setInputFiles({
-      name: "gradient.png",
-      mimeType: "image/png",
-      buffer: makeGradientPng(1200, 800),
-    });
+    await page.goto("/");
+    await page.getByRole("button", { name: "Advanced image adjustments & templates" }).click();
     await expect(page.getByRole("button", { name: "Undo" })).toBeVisible({ timeout: 15_000 });
     // Let the canvas paint before capturing.
     await page.waitForTimeout(600);

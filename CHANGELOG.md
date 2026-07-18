@@ -5,6 +5,15 @@ All notable changes to MK VisualVault are documented here. This project follows
 [Semantic Versioning](https://semver.org/). Real changes only — planned work
 lives in the repository issues, not here.
 
+## [2.1.0] — 2026-07-18
+
+### Focused Product Transformation
+- **Homepage Integration**: Embedded the client-side `Workspace` directly on the homepage.
+- **Auto-generated Demo Image**: Dynamically generated a sample canvas gradient image on mount if no previous image entries exist, eliminating the empty state and offering an immediate playground.
+- **Basic Mode Layout**: Simplified default view displaying only format dropdowns, compression sliders, and download button.
+- **Collapsible Settings drawer**: Grouped resizing grids, rotation/crop ratios, metadata strips, paletting, favicons, and AI prompts under Settings.
+- **Split navigation menu**: Separated header nav links into primary and secondary segments with a divider and included a link to the GitHub repository.
+
 ## [2.0.0] — 2026-07-17
 
 A full rebuild. Version 1 was a Vite and Firebase app with cosmetic controls and

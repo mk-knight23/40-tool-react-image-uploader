@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Undo2, Redo2, RotateCcwSquare, Package, Loader2 } from "lucide-react";
+import { Undo2, Redo2, RotateCcwSquare, Package, Loader2, Settings } from "lucide-react";
 import { renderPipeline, pipelineDims } from "@/lib/imaging/pipeline";
 import { canEncodeAvif, decodeImage, encodeCanvas } from "@/lib/imaging/encode";
 import { ingestFile, filesFromClipboard } from "@/lib/imaging/ingest";
@@ -31,6 +31,7 @@ import { formatBytes, formatDims, slugify } from "@/lib/format";
 import { getPrefs } from "@/lib/prefs";
 import { track, bucketBytes } from "@/lib/analytics";
 import { useToast } from "@/components/ui/toast";
+import { Button } from "@/components/ui/button";
 import { Dropzone } from "./dropzone";
 import { CanvasStage } from "./canvas-stage";
 import { ContactSheet } from "./contact-sheet";
@@ -70,11 +71,25 @@ export function Workspace() {
   const [cropAspect, setCropAspect] = useState<number | null>(null);
   const [cropCircular, setCropCircular] = useState(false);
 
-  // export settings
-  const [format, setFormat] = useState<OutputFormat>("webp");
-  const [quality, setQuality] = useState(0.82);
+  const [format, setFormat] = useState<OutputFormat>(() => {
+    try {
+      return getPrefs().defaultFormat;
+    } catch {
+      return "webp";
+    }
+  });
+  const [quality, setQuality] = useState(() => {
+    try {
+      return getPrefs().defaultQuality;
+    } catch {
+      return 0.82;
+    }
+  });
   const [background, setBackground] = useState("#FFFFFF");
   const [avifSupported, setAvifSupported] = useState(false);
+
+  // Focus view control
+  const [showAdvanced, setShowAdvanced] = useState(false);
 
   const bitmapCache = useRef<Map<string, ImageBitmap>>(new Map());
 
@@ -85,11 +100,7 @@ export function Workspace() {
 
   /* ---- initial load (once on mount: read prefs + local library) ---- */
   useEffect(() => {
-    /* eslint-disable react-hooks/set-state-in-effect -- one-time hydration from localStorage + IndexedDB */
     track("tool_opened");
-    const prefs = getPrefs();
-    setFormat(prefs.defaultFormat);
-    setQuality(prefs.defaultQuality);
     canEncodeAvif().then(setAvifSupported);
     let requested: string | null = null;
     try {
@@ -99,13 +110,52 @@ export function Workspace() {
       requested = null;
     }
     listImages()
-      .then((images) => {
+      .then(async (images) => {
         setEntries(images);
         const wanted = requested && images.some((img) => img.id === requested) ? requested : null;
-        setSelectedId((current) => wanted ?? current ?? images[0]?.id ?? null);
+        
+        // Auto-generate a beautiful demo image if no images exist to prevent blank state
+        if (images.length === 0) {
+          const canvas = document.createElement("canvas");
+          canvas.width = 600;
+          canvas.height = 400;
+          const ctx = canvas.getContext("2d");
+          if (ctx) {
+            const grad = ctx.createLinearGradient(0, 0, 600, 400);
+            grad.addColorStop(0, "#6366f1");
+            grad.addColorStop(1, "#ec4899");
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 600, 400);
+            
+            ctx.fillStyle = "rgba(255, 255, 255, 0.15)";
+            ctx.beginPath();
+            ctx.arc(300, 200, 100, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "bold 28px sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText("VisualVault Demo", 300, 200);
+          }
+          
+          canvas.toBlob(async (blob) => {
+            if (blob) {
+              const file = new File([blob], "demo-gradient.png", { type: "image/png" });
+              const result = await ingestFile(file, findImageByHash);
+              if (result.ok) {
+                await putImage(result.image);
+                bitmapCache.current.set(result.image.id, result.bitmap);
+                setEntries([result.image]);
+                setSelectedId(result.image.id);
+              }
+            }
+          }, "image/png");
+        } else {
+          setSelectedId((current) => wanted ?? current ?? images[0]?.id ?? null);
+        }
       })
       .finally(() => setLoaded(true));
-    /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
 
   /* ---- decode the selected image's original bitmap ---- */
@@ -120,7 +170,7 @@ export function Workspace() {
   useEffect(() => {
     let active = true;
     if (!selected) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- clear stale bitmap when nothing is selected
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setSelectedBitmap(null);
       return;
     }
@@ -136,7 +186,6 @@ export function Workspace() {
   const currentCanvas = useMemo(() => {
     if (!selectedBitmap) return null;
     return renderPipeline(selectedBitmap, ops);
-    // opsKey captures ops content; ops array identity changes each render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedBitmap, opsKey]);
 
@@ -406,60 +455,24 @@ export function Workspace() {
   }
 
   return (
-    <div className="mx-auto flex max-w-[100rem] flex-col gap-4 px-3 py-4 lg:h-[calc(100vh-3.5rem)] lg:px-6">
-      {/* toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => controller?.undo()}
-            disabled={!controller?.canUndo}
-            aria-label="Undo"
-            className="inline-flex size-9 items-center justify-center rounded-control border border-line-strong text-ink hover:bg-surface-sunken disabled:opacity-40"
-          >
-            <Undo2 size={16} strokeWidth={1.75} />
-          </button>
-          <button
-            type="button"
-            onClick={() => controller?.redo()}
-            disabled={!controller?.canRedo}
-            aria-label="Redo"
-            className="inline-flex size-9 items-center justify-center rounded-control border border-line-strong text-ink hover:bg-surface-sunken disabled:opacity-40"
-          >
-            <Redo2 size={16} strokeWidth={1.75} />
-          </button>
-          <button
-            type="button"
-            onClick={() => controller?.reset()}
-            disabled={!controller?.edited}
-            className="inline-flex h-9 items-center gap-1.5 rounded-control border border-line-strong px-3 text-sm font-medium text-ink hover:bg-surface-sunken disabled:opacity-40"
-          >
-            <RotateCcwSquare size={16} strokeWidth={1.75} aria-hidden="true" /> Reset
-          </button>
-        </div>
-        <div className="flex items-center gap-2">
-          {batch.size > 0 ? (
-            <button
-              type="button"
-              onClick={exportBatch}
-              disabled={batchBusy}
-              aria-busy={batchBusy || undefined}
-              className="inline-flex h-9 items-center gap-1.5 rounded-control border border-line-strong px-3 text-sm font-medium text-ink hover:bg-surface-sunken disabled:opacity-45"
-            >
-              {batchBusy ? (
-                <Loader2 size={16} strokeWidth={2} className="animate-spin" aria-hidden="true" />
-              ) : (
-                <Package size={16} strokeWidth={1.75} aria-hidden="true" />
-              )}
-              Export {batch.size} as zip
-            </button>
-          ) : null}
+    <div className="mx-auto flex max-w-[100rem] flex-col gap-4 px-3 py-4 lg:px-6">
+      {/* 1. Header local privacy description */}
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-surface p-4 rounded-xl border border-line shadow-sm">
+        <div>
+          <h2 className="text-lg font-semibold text-ink flex items-center gap-2">
+            VisualVault Editor
+            <span className="rounded-full border border-success/35 bg-success-soft px-2 py-0.5 text-3xs font-bold uppercase tracking-[0.06em] text-success">
+              100% Offline
+            </span>
+          </h2>
+          <p className="text-xs text-ink-muted">Processed entirely inside your browser. No files are uploaded to any server.</p>
         </div>
       </div>
 
-      {/* editor grid */}
-      <div className="grid flex-1 gap-4 lg:grid-cols-[1fr_20rem] lg:overflow-hidden">
-        <div className="flex min-h-[50vh] flex-col lg:min-h-0">
+      {/* Editor Main Grid */}
+      <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
+        {/* Left Column: Canvas Preview */}
+        <div className="flex flex-col gap-4">
           <CanvasStage
             currentCanvas={currentCanvas}
             baselineCanvas={baselineCanvas}
@@ -472,36 +485,156 @@ export function Workspace() {
           />
         </div>
 
-        <aside className="flex flex-col overflow-hidden rounded-surface border border-line bg-surface lg:overflow-y-auto">
+        {/* Right Column: Basic controls / settings */}
+        <aside className="flex flex-col gap-4">
           {controller ? (
-            <>
-              <TransformPanel controller={controller} />
-              <ResizePanel controller={controller} />
-              <ExportPanel controller={controller} />
-              <MetadataPanel controller={controller} />
-              <PalettePanel controller={controller} />
-              <FaviconPanel controller={controller} />
-              <AiPanel controller={controller} />
-            </>
+            <div className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-5 shadow-sm">
+              <h3 className="font-semibold text-sm">Quick Convert & Compress</h3>
+              
+              {/* Output format picker */}
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="format-select" className="text-xs font-semibold text-ink-muted">Target Format</label>
+                <select
+                  id="format-select"
+                  value={format}
+                  onChange={(e) => setFormat(e.target.value as OutputFormat)}
+                  className="rounded-lg border border-line p-2 bg-surface text-sm w-full font-medium"
+                >
+                  <option value="webp">WebP (optimized)</option>
+                  <option value="png">PNG (lossless)</option>
+                  <option value="jpeg">JPEG (standard)</option>
+                  {avifSupported && <option value="avif">AVIF (next-gen)</option>}
+                </select>
+              </div>
+
+              {/* Quality slider for lossy compression formats */}
+              {(format === "webp" || format === "jpeg" || format === "avif") && (
+                <div className="flex flex-col gap-1.5 mt-2">
+                  <div className="flex justify-between text-xs font-semibold text-ink-muted">
+                    <span>Compression Quality</span>
+                    <span>{Math.round(quality * 100)}%</span>
+                  </div>
+                  <input
+                    type="range"
+                    min={10}
+                    max={100}
+                    value={Math.round(quality * 100)}
+                    onChange={(e) => setQuality(parseInt(e.target.value) / 100)}
+                    className="w-full h-1.5 bg-surface-sunken rounded-lg appearance-none cursor-pointer accent-accent mt-1"
+                  />
+                </div>
+              )}
+
+              {/* Big primary CTA Download button */}
+              <Button
+                variant="primary"
+                onClick={() => controller.exportCurrent()}
+                className="w-full justify-center mt-2 cursor-pointer"
+              >
+                Download processed image
+              </Button>
+            </div>
           ) : (
-            <p className="p-4 text-sm text-ink-muted">Select an image to edit.</p>
+            <p className="p-4 text-sm text-ink-muted">Select an image from the list below to edit.</p>
+          )}
+
+          {/* Advanced toggle drawer */}
+          {controller && (
+            <div className="border-t border-line pt-4">
+              <button
+                type="button"
+                onClick={() => setShowAdvanced(!showAdvanced)}
+                className="flex items-center gap-2 text-xs font-bold text-ink-muted hover:text-ink transition-colors cursor-pointer"
+              >
+                <Settings size={14} className="text-ink-muted" />
+                <span>Advanced image adjustments & templates</span>
+                {showAdvanced ? "▲" : "▼"}
+              </button>
+
+              {showAdvanced && (
+                <div className="mt-4 flex flex-col gap-6 border border-line p-4 rounded-xl bg-surface-sunken animate-fade-in">
+                  {/* History controls */}
+                  <div className="flex items-center justify-between border-b border-line pb-3">
+                    <span className="text-xs font-bold text-ink-muted">Actions</span>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => controller.undo()}
+                        disabled={!controller.canUndo}
+                        aria-label="Undo"
+                        className="inline-flex size-8 items-center justify-center rounded border border-line-strong text-ink bg-surface hover:bg-surface-sunken disabled:opacity-40"
+                      >
+                        <Undo2 size={14} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => controller.redo()}
+                        disabled={!controller.canRedo}
+                        aria-label="Redo"
+                        className="inline-flex size-8 items-center justify-center rounded border border-line-strong text-ink bg-surface hover:bg-surface-sunken disabled:opacity-40"
+                      >
+                        <Redo2 size={14} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => controller.reset()}
+                        disabled={!controller.edited}
+                        className="inline-flex h-8 items-center gap-1 rounded border border-line-strong px-2 text-xs font-medium text-ink bg-surface hover:bg-surface-sunken disabled:opacity-40"
+                      >
+                        <RotateCcwSquare size={14} /> Reset
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Editor Panels */}
+                  <TransformPanel controller={controller} />
+                  <ResizePanel controller={controller} />
+                  <ExportPanel controller={controller} />
+                  <MetadataPanel controller={controller} />
+                  <PalettePanel controller={controller} />
+                  <FaviconPanel controller={controller} />
+                  <AiPanel controller={controller} />
+                </div>
+              )}
+            </div>
           )}
         </aside>
       </div>
 
-      {/* contact sheet + add */}
-      <div className="flex flex-col gap-3">
-        <ContactSheet
-          entries={entries}
-          selectedId={selectedId}
-          batch={batch}
-          onSelect={setSelectedId}
-          onToggleBatch={toggleBatch}
-          onToggleFavorite={handleToggleFavorite}
-          onDelete={handleDelete}
-        />
-        <Dropzone onFiles={handleFiles} busy={busy} compact />
-      </div>
+      {/* 3. Batch Actions and Library (Advanced mode hides recent lists/dropzones) */}
+      {(showAdvanced || entries.length > 1) && (
+        <div className="flex flex-col gap-3 border-t border-line pt-6">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-semibold text-ink">Recent local images</h3>
+            {batch.size > 0 && (
+              <button
+                type="button"
+                onClick={exportBatch}
+                disabled={batchBusy}
+                aria-busy={batchBusy || undefined}
+                className="inline-flex h-8 items-center gap-1.5 rounded border border-line-strong px-3 text-xs font-medium text-ink bg-surface hover:bg-surface-sunken disabled:opacity-45"
+              >
+                {batchBusy ? (
+                  <Loader2 size={14} className="animate-spin" />
+                ) : (
+                  <Package size={14} />
+                )}
+                Export {batch.size} as ZIP
+              </button>
+            )}
+          </div>
+          <ContactSheet
+            entries={entries}
+            selectedId={selectedId}
+            batch={batch}
+            onSelect={setSelectedId}
+            onToggleBatch={toggleBatch}
+            onToggleFavorite={handleToggleFavorite}
+            onDelete={handleDelete}
+          />
+          <Dropzone onFiles={handleFiles} busy={busy} compact />
+        </div>
+      )}
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import {
   Crop,
   Scaling,
@@ -14,6 +15,7 @@ import {
 } from "lucide-react";
 import { pageMeta } from "@/lib/seo";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { Workspace } from "@/components/tool/workspace";
 
 export const metadata: Metadata = pageMeta({
   title: "Local-first image toolkit",
@@ -60,47 +62,39 @@ export default function HomePage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
       {/* hero */}
-      <section className="mx-auto max-w-6xl px-4 pb-16 pt-16 sm:px-6 lg:pt-24">
-        <p className="text-data text-sm text-accent">Local-first · open source</p>
-        <h1 className="mt-3 max-w-3xl text-4xl font-bold tracking-tight text-balance sm:text-5xl lg:text-6xl">
-          An image workbench that never uploads your photos.
+      <section className="mx-auto max-w-6xl px-4 pb-12 pt-16 sm:px-6 lg:pt-20 text-center flex flex-col items-center">
+        <span className="rounded-full border border-success/35 bg-success-soft px-3 py-1 text-xs font-semibold uppercase tracking-[0.06em] text-success">
+          Local-first · Zero Uploads
+        </span>
+        <h1 className="mt-6 max-w-3xl text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl text-balance">
+          An image workbench that runs entirely in your browser.
         </h1>
-        <p className="mt-5 max-w-2xl text-lg text-ink-muted">
-          Crop, resize, compress, convert, clean, and organize images entirely in your browser.
+        <p className="mt-4 max-w-2xl text-base sm:text-lg text-ink-muted">
+          Crop, resize, compress, convert, clean metadata, and generate favicon packages locally.
           No account, no server, no catch — the pixels stay on your machine.
-        </p>
-        <div className="mt-8 flex flex-wrap items-center gap-3">
-          <Link
-            href="/tool"
-            className="inline-flex h-11 items-center gap-2 rounded-control bg-accent px-6 font-medium text-on-accent hover:bg-accent-strong active:scale-[0.98]"
-          >
-            Open the tool <ArrowRight size={18} strokeWidth={1.75} aria-hidden="true" />
-          </Link>
-          <Link
-            href="/docs"
-            className="inline-flex h-11 items-center rounded-control border border-line-strong px-6 font-medium text-ink hover:bg-surface-sunken"
-          >
-            Read the docs
-          </Link>
-        </div>
-        <p className="text-data mt-6 text-sm text-ink-faint">
-          Works offline after first load · PNG · JPEG · WebP · GIF · AVIF
         </p>
       </section>
 
+      {/* Embedded Workspace */}
+      <div id="workbench" className="mx-auto max-w-[95rem] mb-16">
+        <Suspense fallback={<div className="h-96 rounded-xl border border-line bg-surface-sunken animate-pulse" />}>
+          <Workspace />
+        </Suspense>
+      </div>
+
       {/* features */}
       <section className="border-t border-line bg-surface-sunken/40">
-        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-24">
-          <h2 className="text-2xl font-semibold tracking-tight">Everything runs on your device</h2>
-          <p className="mt-2 max-w-2xl text-ink-muted">
+        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20">
+          <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-center">Everything runs on your device</h2>
+          <p className="mt-2 text-center text-ink-muted">
             Nine tools that actually do the work — no cosmetic sliders, no imaginary AI on this page.
           </p>
           <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {FEATURES.map((feature) => (
-              <li key={feature.title} className="rounded-surface border border-line bg-surface p-5 shadow-1">
+              <li key={feature.title} className="rounded-surface border border-line bg-surface p-5 shadow-1 hover:shadow-md transition-all">
                 <feature.icon size={22} strokeWidth={1.75} className="text-accent" aria-hidden="true" />
                 <h3 className="mt-3 font-semibold text-ink">{feature.title}</h3>
-                <p className="mt-1.5 text-sm text-ink-muted">{feature.body}</p>
+                <p className="mt-1.5 text-xs sm:text-sm text-ink-muted leading-relaxed">{feature.body}</p>
               </li>
             ))}
           </ul>
@@ -108,25 +102,25 @@ export default function HomePage() {
       </section>
 
       {/* how it works */}
-      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-24">
-        <h2 className="text-2xl font-semibold tracking-tight">How it works</h2>
+      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20">
+        <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-center">How it works</h2>
         <ol className="mt-10 grid gap-6 sm:grid-cols-3">
           {STEPS.map((step) => (
-            <li key={step.n}>
-              <p className="text-data text-sm text-accent">{step.n}</p>
+            <li key={step.n} className="bg-surface border border-line p-5 rounded-xl shadow-sm">
+              <p className="text-data text-sm font-bold text-accent">{step.n}</p>
               <h3 className="mt-2 text-lg font-semibold text-ink">{step.title}</h3>
-              <p className="mt-1.5 text-sm text-ink-muted">{step.body}</p>
+              <p className="mt-1.5 text-xs sm:text-sm text-ink-muted leading-relaxed">{step.body}</p>
             </li>
           ))}
         </ol>
       </section>
 
       {/* privacy */}
-      <section className="border-t border-line">
-        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:py-24">
+      <section className="border-t border-line bg-surface">
+        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:py-20">
           <div>
-            <h2 className="text-2xl font-semibold tracking-tight">Your images never leave the browser</h2>
-            <p className="mt-3 text-ink-muted">
+            <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight">Your images never leave the browser</h2>
+            <p className="mt-3 text-xs sm:text-sm text-ink-muted leading-relaxed">
               There is no upload endpoint. Files are decoded, edited, and stored in your browser&apos;s
               own IndexedDB. The only time a picture can leave is an optional AI assist you trigger by
               hand — and even then it is downscaled and stripped of metadata first.
@@ -138,7 +132,7 @@ export default function HomePage() {
               Read the privacy details <ArrowRight size={15} strokeWidth={2} aria-hidden="true" />
             </Link>
           </div>
-          <ul className="space-y-3 self-center text-sm">
+          <ul className="space-y-3 self-center text-xs sm:text-sm">
             {[
               "No sign-up and no tracking by default.",
               "All processing uses canvas / OffscreenCanvas locally.",

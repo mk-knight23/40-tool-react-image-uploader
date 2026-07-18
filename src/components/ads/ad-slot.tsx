@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 
 /**
- * Prepared-but-disabled ad slot (STANDARDS §7, MONETIZATION_PLAN.md).
+ * Prepared-but-disabled ad slot (STANDARDS §7, docs/MONETIZATION_PLAN.md).
  *
  * NEXT_PUBLIC_ADSENSE_ENABLED defaults to false, so this renders NOTHING and no
  * ad script is ever loaded. When (and only when) a real publisher ID exists and

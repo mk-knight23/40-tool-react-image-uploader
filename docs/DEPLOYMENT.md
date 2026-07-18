@@ -10,8 +10,8 @@ Target production domain: **https://visualvault.mkazi.live**
 
 ## Prerequisites
 
-- Node 22+ (local dev on Node 26.5.0), pnpm 11.12.0.
-- A clean `rebuild/v2` (soon `main`) with green CI: typecheck, lint, vitest, build.
+- Node 20+ (Node 22 recommended), pnpm.
+- A clean `rebuild/v2` (soon `main`) that passes locally: `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`.
 - Vercel CLI authenticated (this environment: `kazi-reprime`).
 
 ## Platform
@@ -53,7 +53,7 @@ Notes:
 
 ## Recommended sequence (orchestrator)
 
-1. Confirm CI is green on the branch (see `.github/workflows/ci.yml` / `TEST_REPORT.md`).
+1. Confirm the branch passes locally: `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build` (GitHub Actions have been removed; see `TEST_REPORT.md` for the suite breakdown).
 2. Deploy a **preview** to `*.vercel.app`. Verify the smoke surfaces there (below).
 3. Set production env vars (leave `AI_GATEWAY_API_KEY` unset if using OIDC).
 4. Promote to production on the `*.vercel.app` domain.
@@ -88,5 +88,6 @@ Bot" jobs on 2h / 6h crons that ran `git commit` + `git push` back to the
 branch; two were conflicting deploy pipelines (`deploy.yml` targeted GitHub
 Pages via `npm ci` + `./dist`, wrong for this pnpm/Vercel Next.js app). They
 were inert on the never-pushed `rebuild/v2` branch but would have activated on a
-merge to `main`. The v2 pipeline is now `.github/workflows/ci.yml` only
-(STANDARDS §12). See TEST_REPORT.md → "CI workflows" for the full breakdown.
+merge to `main`. GitHub Actions have now been removed entirely from this repo
+(the single-branch consolidation drops CI-as-code); verification runs locally via
+`pnpm typecheck / lint / test / build`. See TEST_REPORT.md for the suite breakdown.

@@ -1,4 +1,4 @@
-/** Crop-tick square around "VV" — the MK VisualVault brand mark (DESIGN_SYSTEM.md §8.3). */
+/** Crop-tick square around "VV" — the MK VisualVault brand mark (docs/DESIGN_SYSTEM.md §8.3). */
 export function BrandMark({ size = 24 }: { size?: number }) {
   return (
     <svg

@@ -221,8 +221,6 @@ Vercel is the path this project uses, because it fits a Next.js App Router app w
 - The two AI routes under `/api/ai/*` run as serverless functions out of the box, and Vercel OIDC supplies AI Gateway auth on deploy, so you often need no AI key at all.
 - Every branch and pull request gets a preview deploy automatically.
 
-Netlify and Cloudflare Pages both run this app too, but Vercel is the documented path below.
-
 ### Deploy it
 
 1. **Fork or clone** this repository.
